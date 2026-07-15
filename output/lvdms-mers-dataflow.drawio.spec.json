@@ -1,0 +1,156 @@
+{
+  "pages": [
+    {
+      "name": "Solution Dataflow",
+      "title": "LVDMS ↔ MERS — Batch Round-Trip Integration",
+      "subtitle": "L2 Solution Dataflow · Draft · 2026-07-14",
+      "nodes": [
+        {
+          "id": "sftp-in",
+          "label": "MERS SFTP — Inbound",
+          "icon": "generic.sftp",
+          "sublabel": "request drop folder",
+          "lane": "mers"
+        },
+        {
+          "id": "mers-batch",
+          "label": "MERS Batch Process",
+          "icon": "generic.process",
+          "sublabel": "vendor-run · completes off-schedule",
+          "lane": "mers"
+        },
+        {
+          "id": "sftp-out",
+          "label": "MERS SFTP — Outbound",
+          "icon": "generic.sftp",
+          "sublabel": "response pickup folder",
+          "lane": "mers"
+        },
+        {
+          "id": "sched",
+          "label": "Monthly Schedule",
+          "icon": "generic.scheduler",
+          "sublabel": "ADF schedule trigger · monthly",
+          "lane": "azure"
+        },
+        {
+          "id": "adhoc-file",
+          "label": "Adhoc MIN List",
+          "icon": "generic.file",
+          "sublabel": "CSV/Excel file drop · blob container",
+          "lane": "azure"
+        },
+        {
+          "id": "lvdms",
+          "label": "LVDMS — Azure SQL",
+          "icon": "azure.sql-database",
+          "sublabel": "LVDMS schema · source & target",
+          "lane": "azure"
+        },
+        {
+          "id": "kv",
+          "label": "Key Vault",
+          "icon": "azure.key-vault",
+          "sublabel": "SFTP credentials",
+          "lane": "azure"
+        },
+        {
+          "id": "adf-extract",
+          "label": "ADF Extract Pipeline",
+          "icon": "azure.data-factory",
+          "sublabel": "pl_extract_mers · monthly + adhoc event trigger",
+          "lane": "azure"
+        },
+        {
+          "id": "adf-load",
+          "label": "ADF Response Load Pipeline",
+          "icon": "azure.data-factory",
+          "sublabel": "pl_load_mers_response · Until loop polls SFTP",
+          "lane": "azure"
+        }
+      ],
+      "edges": [
+        {
+          "from": "sched",
+          "to": "adf-extract",
+          "label": "monthly run",
+          "kind": "control"
+        },
+        {
+          "from": "adhoc-file",
+          "to": "adf-extract",
+          "label": "MIN list · adhoc, on file arrival",
+          "kind": "data"
+        },
+        {
+          "from": "lvdms",
+          "to": "adf-extract",
+          "label": "extract by MIN numbers",
+          "kind": "data"
+        },
+        {
+          "from": "kv",
+          "to": "adf-extract",
+          "label": "SFTP credentials",
+          "kind": "control"
+        },
+        {
+          "from": "kv",
+          "to": "adf-load",
+          "label": "SFTP credentials",
+          "kind": "control"
+        },
+        {
+          "from": "adf-extract",
+          "to": "sftp-in",
+          "label": "pipe-delimited txt · SFTP push",
+          "kind": "data"
+        },
+        {
+          "from": "sftp-in",
+          "to": "mers-batch",
+          "label": "MERS batch intake",
+          "kind": "data"
+        },
+        {
+          "from": "mers-batch",
+          "to": "sftp-out",
+          "label": "response file · on batch completion",
+          "kind": "data"
+        },
+        {
+          "from": "adf-load",
+          "to": "sftp-out",
+          "label": "poll until file present",
+          "kind": "control",
+          "back": true
+        },
+        {
+          "from": "sftp-out",
+          "to": "adf-load",
+          "label": "pipe-delimited txt · response",
+          "kind": "data"
+        },
+        {
+          "from": "adf-load",
+          "to": "lvdms",
+          "label": "load response · stage → LVDMS schema",
+          "kind": "data",
+          "back": true
+        }
+      ],
+      "lanes": [
+        {
+          "id": "mers",
+          "label": "MERS — External",
+          "color": "vendor"
+        },
+        {
+          "id": "azure",
+          "label": "Azure — Data Platform",
+          "color": "azure"
+        }
+      ]
+    }
+  ]
+}

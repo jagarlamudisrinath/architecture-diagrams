@@ -1,0 +1,215 @@
+{
+  "pages": [
+    {
+      "name": "Current State",
+      "title": "Claims Reporting — Current State",
+      "subtitle": "FS Migration View · Draft",
+      "nodes": [
+        {
+          "id": "src",
+          "label": "Claims SQL Server",
+          "icon": "generic.on-prem-sql",
+          "sublabel": "nightly extracts",
+          "lane": "onprem"
+        },
+        {
+          "id": "ssis",
+          "label": "SSIS Packages",
+          "icon": "generic.process",
+          "sublabel": "legacy ETL",
+          "lane": "onprem",
+          "highlight": "removed"
+        },
+        {
+          "id": "dw",
+          "label": "SQL DW (on-prem)",
+          "icon": "generic.database",
+          "sublabel": "star schema",
+          "lane": "onprem",
+          "highlight": "removed"
+        },
+        {
+          "id": "excel",
+          "label": "Excel Reports",
+          "icon": "generic.file",
+          "lane": "consume",
+          "highlight": "removed"
+        }
+      ],
+      "edges": [
+        {
+          "from": "src",
+          "to": "ssis",
+          "label": "nightly 01:00"
+        },
+        {
+          "from": "ssis",
+          "to": "dw",
+          "label": "batch load",
+          "kind": "bulk"
+        },
+        {
+          "from": "dw",
+          "to": "excel",
+          "label": "manual refresh"
+        }
+      ],
+      "lanes": [
+        {
+          "id": "onprem",
+          "label": "On-Prem",
+          "color": "onprem"
+        },
+        {
+          "id": "azure",
+          "label": "Azure — Data Platform",
+          "color": "azure"
+        },
+        {
+          "id": "consume",
+          "label": "Consumption",
+          "color": "fabric"
+        }
+      ]
+    },
+    {
+      "name": "Future State",
+      "title": "Claims Reporting — Future State",
+      "subtitle": "FS Migration View · Draft",
+      "nodes": [
+        {
+          "id": "src",
+          "label": "Claims SQL Server",
+          "icon": "generic.on-prem-sql",
+          "sublabel": "nightly extracts",
+          "lane": "onprem"
+        },
+        {
+          "id": "adf",
+          "label": "ADF Pipeline",
+          "icon": "azure.data-factory",
+          "sublabel": "pl_copy_claims · SHIR",
+          "lane": "azure",
+          "highlight": "new"
+        },
+        {
+          "id": "adls",
+          "label": "ADLS Gen2",
+          "icon": "azure.adls",
+          "sublabel": "zones: raw / curated",
+          "lane": "azure",
+          "highlight": "new"
+        },
+        {
+          "id": "stg",
+          "label": "Stage Tables",
+          "icon": "db.stage-table",
+          "sublabel": "stg.claims_*",
+          "lane": "azure",
+          "group": "Azure SQL Warehouse",
+          "highlight": "new"
+        },
+        {
+          "id": "sp",
+          "label": "usp_load_claims",
+          "icon": "db.stored-proc",
+          "sublabel": "ELT transform",
+          "lane": "azure",
+          "group": "Azure SQL Warehouse",
+          "highlight": "new"
+        },
+        {
+          "id": "fact",
+          "label": "fact_claim",
+          "icon": "db.fact-table",
+          "lane": "azure",
+          "group": "Azure SQL Warehouse",
+          "highlight": "new"
+        },
+        {
+          "id": "dim",
+          "label": "dim_member / dim_provider",
+          "icon": "db.dim-table",
+          "lane": "azure",
+          "group": "Azure SQL Warehouse",
+          "highlight": "new"
+        },
+        {
+          "id": "pbi",
+          "label": "Power BI",
+          "icon": "azure.power-bi",
+          "sublabel": "scheduled refresh",
+          "lane": "consume",
+          "highlight": "new"
+        },
+        {
+          "id": "kv",
+          "label": "Key Vault",
+          "icon": "azure.key-vault",
+          "lane": "azure",
+          "highlight": "new"
+        }
+      ],
+      "edges": [
+        {
+          "from": "src",
+          "to": "adf",
+          "label": "nightly 01:00"
+        },
+        {
+          "from": "adf",
+          "to": "adls",
+          "label": "parquet · nightly"
+        },
+        {
+          "from": "adls",
+          "to": "stg",
+          "label": "copy activity"
+        },
+        {
+          "from": "stg",
+          "to": "sp",
+          "kind": "control"
+        },
+        {
+          "from": "sp",
+          "to": "fact",
+          "label": "merge"
+        },
+        {
+          "from": "sp",
+          "to": "dim",
+          "label": "merge"
+        },
+        {
+          "from": "fact",
+          "to": "pbi",
+          "label": "import · daily"
+        },
+        {
+          "from": "kv",
+          "to": "adf",
+          "label": "get secret",
+          "kind": "control"
+        }
+      ],
+      "lanes": [
+        {
+          "id": "onprem",
+          "label": "On-Prem",
+          "color": "onprem"
+        },
+        {
+          "id": "azure",
+          "label": "Azure — Data Platform",
+          "color": "azure"
+        },
+        {
+          "id": "consume",
+          "label": "Consumption",
+          "color": "fabric"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,53 @@
+{
+  "pages": [
+    {
+      "name": "Quick Sketch",
+      "title": "Vendor API Ingestion — Quick Sketch",
+      "subtitle": "QP Quick Pipeline Sketch · Draft · 2026-07-14",
+      "nodes": [
+        {
+          "id": "vendor-api",
+          "label": "Vendor REST API",
+          "icon": "generic.api",
+          "sublabel": "vendor endpoint (TBD)"
+        },
+        {
+          "id": "adf",
+          "label": "ADF Copy Pipeline",
+          "icon": "azure.data-factory",
+          "sublabel": "pl_ingest_vendor_api · weekly trigger"
+        },
+        {
+          "id": "adls",
+          "label": "ADLS Gen2",
+          "icon": "azure.adls",
+          "sublabel": "landing zone · /vendor/landing (TBD)"
+        },
+        {
+          "id": "sqldb",
+          "label": "Azure SQL",
+          "icon": "azure.sql-database",
+          "sublabel": "dbo.stg_vendor (TBD)"
+        }
+      ],
+      "edges": [
+        {
+          "from": "vendor-api",
+          "to": "adf",
+          "label": "JSON · weekly"
+        },
+        {
+          "from": "adf",
+          "to": "adls",
+          "label": "JSON · weekly"
+        },
+        {
+          "from": "adls",
+          "to": "sqldb",
+          "label": "load · weekly"
+        }
+      ],
+      "legend": false
+    }
+  ]
+}

@@ -1,0 +1,64 @@
+{
+  "pages": [
+    {
+      "name": "Quick Pipeline Sketch",
+      "title": "Vendor SFTP Weekly Feed — Quick Pipeline Sketch",
+      "subtitle": "QP · Draft · 2026-07-14",
+      "legend": false,
+      "nodes": [
+        {
+          "id": "sftp",
+          "label": "Vendor SFTP",
+          "icon": "generic.sftp",
+          "sublabel": "vendor drop folder"
+        },
+        {
+          "id": "adf-copy",
+          "label": "ADF Copy Pipeline",
+          "icon": "azure.data-factory",
+          "sublabel": "pl_copy_vendor_file · Mon 06:00"
+        },
+        {
+          "id": "adls",
+          "label": "ADLS Gen2",
+          "icon": "azure.adls",
+          "sublabel": "raw zone · /vendor/raw"
+        },
+        {
+          "id": "adf-load",
+          "label": "ADF Load Pipeline",
+          "icon": "azure.data-factory",
+          "sublabel": "pl_load_vendor · usp_load_vendor"
+        },
+        {
+          "id": "sql",
+          "label": "Azure SQL DB",
+          "icon": "azure.sql-database",
+          "sublabel": "stg.vendor_file → dbo.*"
+        }
+      ],
+      "edges": [
+        {
+          "from": "sftp",
+          "to": "adf-copy",
+          "label": "pipe-delimited .txt · Mon 06:00 weekly"
+        },
+        {
+          "from": "adf-copy",
+          "to": "adls",
+          "label": "raw file"
+        },
+        {
+          "from": "adls",
+          "to": "adf-load",
+          "label": ".txt · after copy completes"
+        },
+        {
+          "from": "adf-load",
+          "to": "sql",
+          "label": "stage → stored proc load"
+        }
+      ]
+    }
+  ]
+}

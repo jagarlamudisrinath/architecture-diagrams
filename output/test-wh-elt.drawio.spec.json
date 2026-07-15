@@ -1,0 +1,163 @@
+{
+  "pages": [
+    {
+      "name": "Warehouse ELT",
+      "title": "Nightly DW Load — Warehouse ELT Detail",
+      "subtitle": "L3-WH · Test Run · 2026-07-14",
+      "nodes": [
+        {
+          "id": "adls",
+          "label": "ADLS Gen2",
+          "icon": "azure.adls",
+          "sublabel": "curated zone · parquet",
+          "lane": "azure"
+        },
+        {
+          "id": "adf",
+          "label": "ADF Orchestrator",
+          "icon": "azure.data-factory",
+          "sublabel": "pl_nightly_dw_load · schedule 02:00",
+          "lane": "azure"
+        },
+        {
+          "id": "stg-cust",
+          "label": "stg.customer",
+          "icon": "db.stage-table",
+          "sublabel": "truncate + load",
+          "lane": "azure",
+          "group": "Azure SQL Database — DW"
+        },
+        {
+          "id": "stg-txn",
+          "label": "stg.transactions",
+          "icon": "db.stage-table",
+          "sublabel": "truncate + load",
+          "lane": "azure",
+          "group": "Azure SQL Database — DW"
+        },
+        {
+          "id": "sp-dims",
+          "label": "usp_load_dimensions",
+          "icon": "db.stored-proc",
+          "sublabel": "SCD2 merge",
+          "lane": "azure",
+          "group": "Azure SQL Database — DW"
+        },
+        {
+          "id": "sp-fact",
+          "label": "usp_load_fact_txn",
+          "icon": "db.stored-proc",
+          "sublabel": "incremental insert",
+          "lane": "azure",
+          "group": "Azure SQL Database — DW"
+        },
+        {
+          "id": "dim-cust",
+          "label": "dim_customer",
+          "icon": "db.dim-table",
+          "sublabel": "SCD2",
+          "lane": "azure",
+          "group": "Azure SQL Database — DW"
+        },
+        {
+          "id": "dim-date",
+          "label": "dim_date",
+          "icon": "db.dim-table",
+          "lane": "azure",
+          "group": "Azure SQL Database — DW"
+        },
+        {
+          "id": "fact",
+          "label": "fact_transactions",
+          "icon": "db.fact-table",
+          "sublabel": "grain: 1 row per txn",
+          "lane": "azure",
+          "group": "Azure SQL Database — DW"
+        },
+        {
+          "id": "pbi",
+          "label": "Power BI",
+          "icon": "azure.power-bi",
+          "sublabel": "refresh 06:00",
+          "lane": "consume"
+        },
+        {
+          "id": "dim-prod",
+          "label": "dim_product",
+          "icon": "db.dim-table",
+          "lane": "azure",
+          "group": "Azure SQL Database — DW"
+        }
+      ],
+      "edges": [
+        {
+          "from": "adls",
+          "to": "stg-cust",
+          "label": "parquet · copy activity"
+        },
+        {
+          "from": "adls",
+          "to": "stg-txn",
+          "label": "parquet · copy activity"
+        },
+        {
+          "from": "adf",
+          "to": "sp-dims",
+          "label": "execute · step 2",
+          "kind": "control"
+        },
+        {
+          "from": "adf",
+          "to": "sp-fact",
+          "label": "execute · step 3",
+          "kind": "control"
+        },
+        {
+          "from": "stg-cust",
+          "to": "sp-dims"
+        },
+        {
+          "from": "stg-txn",
+          "to": "sp-fact"
+        },
+        {
+          "from": "sp-dims",
+          "to": "dim-cust",
+          "label": "merge · SCD2"
+        },
+        {
+          "from": "sp-dims",
+          "to": "dim-date",
+          "label": "refresh"
+        },
+        {
+          "from": "sp-fact",
+          "to": "fact",
+          "label": "insert · incremental"
+        },
+        {
+          "from": "fact",
+          "to": "pbi",
+          "label": "import · daily 06:00"
+        },
+        {
+          "from": "sp-dims",
+          "to": "dim-prod",
+          "label": "merge · SCD1"
+        }
+      ],
+      "lanes": [
+        {
+          "id": "azure",
+          "label": "Azure — Data Platform",
+          "color": "azure"
+        },
+        {
+          "id": "consume",
+          "label": "Consumption",
+          "color": "fabric"
+        }
+      ]
+    }
+  ]
+}

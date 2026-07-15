@@ -1,0 +1,34 @@
+<mxfile host="drawio-mcp" agent="drawio-mcp" version="24.7.7" type="device">
+  <diagram id="page-1" name="Quick Sketch">
+    <mxGraphModel dx="1200" dy="700" grid="0" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="850" pageHeight="500" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="title_0" value="&lt;font style=&quot;font-size:18px&quot;&gt;&lt;b&gt;Vendor API Ingestion — Quick Sketch&lt;/b&gt;&lt;/font&gt;&lt;br&gt;&lt;font style=&quot;font-size:11px&quot; color=&quot;#6B7885&quot;&gt;QP Quick Pipeline Sketch · Draft · 2026-07-14&lt;/font&gt;" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=wrap;overflow=hidden;" vertex="1" parent="1">
+          <mxGeometry x="40" y="16" width="424" height="52" as="geometry" />
+        </mxCell>
+        <mxCell id="vendor-api" value="&lt;b&gt;Vendor REST API&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:10px&quot; color=&quot;#6B7885&quot;&gt;vendor endpoint (TBD)&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;arcSize=10;fillColor=#E1D5E7;strokeColor=#9673A6;" vertex="1" parent="1">
+          <mxGeometry x="64" y="156" width="110" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="adf" value="&lt;b&gt;ADF Copy Pipeline&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:10px&quot; color=&quot;#6B7885&quot;&gt;pl_ingest_vendor_api · weekly trigger&lt;/font&gt;" style="image;html=1;aspect=fixed;labelBackgroundColor=none;verticalLabelPosition=bottom;verticalAlign=top;align=center;fontSize=12;image=img/lib/azure2/databases/Data_Factory.svg;" vertex="1" parent="1">
+          <mxGeometry x="284" y="134" width="64" height="64" as="geometry" />
+        </mxCell>
+        <mxCell id="adls" value="&lt;b&gt;ADLS Gen2&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:10px&quot; color=&quot;#6B7885&quot;&gt;landing zone · /vendor/landing (TBD)&lt;/font&gt;" style="image;html=1;aspect=fixed;labelBackgroundColor=none;verticalLabelPosition=bottom;verticalAlign=top;align=center;fontSize=12;image=img/lib/azure2/storage/Data_Lake_Storage_Gen1.svg;" vertex="1" parent="1">
+          <mxGeometry x="458" y="136" width="64" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="sqldb" value="&lt;b&gt;Azure SQL&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:10px&quot; color=&quot;#6B7885&quot;&gt;dbo.stg_vendor (TBD)&lt;/font&gt;" style="image;html=1;aspect=fixed;labelBackgroundColor=none;verticalLabelPosition=bottom;verticalAlign=top;align=center;fontSize=12;image=img/lib/azure2/databases/SQL_Database.svg;" vertex="1" parent="1">
+          <mxGeometry x="632" y="134" width="48" height="64" as="geometry" />
+        </mxCell>
+        <mxCell id="edge_0_0" value="JSON · weekly" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;jettySize=auto;orthogonalLoop=1;fontSize=11;labelBackgroundColor=#FFFFFF;strokeColor=#5B6B7C;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="vendor-api" target="adf">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="edge_0_1" value="JSON · weekly" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;jettySize=auto;orthogonalLoop=1;fontSize=11;labelBackgroundColor=#FFFFFF;strokeColor=#5B6B7C;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="adf" target="adls">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="edge_0_2" value="load · weekly" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;jettySize=auto;orthogonalLoop=1;fontSize=11;labelBackgroundColor=#FFFFFF;strokeColor=#5B6B7C;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="adls" target="sqldb">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
